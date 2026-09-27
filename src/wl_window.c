@@ -1598,11 +1598,11 @@ static void processPointerButton(int button, int action)
     }
 }
 
-static void processPointerScroll(double xoffset, double yoffset)
+static void processPointerScroll(double xoffset, double yoffset, int source)
 {
     _GLFWwindow* window = wl_surface_get_user_data(_glfw.wl.pointerSurface);
     if (window->wl.surface == _glfw.wl.pointerSurface)
-        _glfwInputScroll(window, xoffset, yoffset);
+        _glfwInputScroll(window, xoffset, yoffset, source);
 }
 
 static void pointerHandleEnter(void* userData,
@@ -1736,9 +1736,11 @@ static void pointerHandleAxis(void* userData,
     {
         // NOTE: 10 units of motion per mouse wheel step seems to be a common ratio
         if (axis == WL_POINTER_AXIS_HORIZONTAL_SCROLL)
-            processPointerScroll(-wl_fixed_to_double(value) / 10.0, 0.0);
+            processPointerScroll(-wl_fixed_to_double(value) / 10.0, 0.0,
+                                 GLFW_SCROLL_SOURCE_UNKNOWN);
         else if (axis == WL_POINTER_AXIS_VERTICAL_SCROLL)
-            processPointerScroll(0.0, -wl_fixed_to_double(value) / 10.0);
+            processPointerScroll(0.0, -wl_fixed_to_double(value) / 10.0,
+                                 GLFW_SCROLL_SOURCE_UNKNOWN);
     }
 }
 
@@ -1763,9 +1765,17 @@ static void pointerHandleFrame(void* userData, struct wl_pointer* pointer)
         processPointerButton(_glfw.wl.pending.button, _glfw.wl.pending.action);
 
     if (_glfw.wl.pending.events & GLFW_PENDING_DISCRETE)
-        processPointerScroll(_glfw.wl.pending.discreteX, _glfw.wl.pending.discreteY);
+    {
+        processPointerScroll(_glfw.wl.pending.discreteX,
+                             _glfw.wl.pending.discreteY,
+                             _glfw.wl.pending.scrollSource);
+    }
     else if (_glfw.wl.pending.events & GLFW_PENDING_SCROLL)
-        processPointerScroll(_glfw.wl.pending.scrollX, _glfw.wl.pending.scrollY);
+    {
+        processPointerScroll(_glfw.wl.pending.scrollX,
+                             _glfw.wl.pending.scrollY,
+                             _glfw.wl.pending.scrollSource);
+    }
 
     memset(&_glfw.wl.pending, 0, sizeof(_glfw.wl.pending));
 }
@@ -1774,6 +1784,22 @@ static void pointerHandleAxisSource(void* userData,
                                     struct wl_pointer* pointer,
                                     uint32_t axisSource)
 {
+    if (!_glfw.wl.pointerSurface)
+        return;
+
+    switch (axisSource)
+    {
+        case WL_POINTER_AXIS_SOURCE_WHEEL:
+        case WL_POINTER_AXIS_SOURCE_WHEEL_TILT:
+            _glfw.wl.pending.scrollSource = GLFW_SCROLL_SOURCE_WHEEL;
+            break;
+        case WL_POINTER_AXIS_SOURCE_FINGER:
+            _glfw.wl.pending.scrollSource = GLFW_SCROLL_SOURCE_TRACKPAD;
+            break;
+        default:
+            _glfw.wl.pending.scrollSource = GLFW_SCROLL_SOURCE_UNKNOWN;
+            break;
+    }
 }
 
 static void pointerHandleAxisStop(void* userData,

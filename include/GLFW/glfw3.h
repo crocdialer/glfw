@@ -584,6 +584,24 @@ extern "C" {
 #define GLFW_MOUSE_BUTTON_MIDDLE    GLFW_MOUSE_BUTTON_3
 /*! @} */
 
+/*! @defgroup scroll_sources Scroll sources
+ *  @brief Scroll source IDs.
+ *
+ *  See [scroll input](@ref scrolling) for how these are used.
+ *
+ *  @ingroup input
+ *  @{ */
+/*! @brief The platform did not report the source of the scroll event.
+ */
+#define GLFW_SCROLL_SOURCE_UNKNOWN  0
+/*! @brief The scroll event came from a mouse wheel.
+ */
+#define GLFW_SCROLL_SOURCE_WHEEL    1
+/*! @brief The scroll event came from fingers on a touchpad.
+ */
+#define GLFW_SCROLL_SOURCE_TRACKPAD 2
+/*! @} */
+
 /*! @defgroup joysticks Joysticks
  *  @brief Joystick IDs.
  *
@@ -1874,6 +1892,28 @@ typedef void (* GLFWcursorenterfun)(GLFWwindow* window, int entered);
  *  @ingroup input
  */
 typedef void (* GLFWscrollfun)(GLFWwindow* window, double xoffset, double yoffset);
+
+/*! @brief The function pointer type for scroll source callbacks.
+ *
+ *  This is the function pointer type for scroll source callbacks.  A scroll
+ *  source callback function has the following signature:
+ *  @code
+ *  void function_name(GLFWwindow* window, double xoffset, double yoffset, int source)
+ *  @endcode
+ *
+ *  @param[in] window The window that received the event.
+ *  @param[in] xoffset The scroll offset along the x-axis.
+ *  @param[in] yoffset The scroll offset along the y-axis.
+ *  @param[in] source The [device](@ref scroll_sources) that caused the event.
+ *
+ *  @sa @ref scrolling
+ *  @sa @ref glfwSetScrollSourceCallback
+ *
+ *  @since Added in version 3.6.
+ *
+ *  @ingroup input
+ */
+typedef void (* GLFWscrollsourcefun)(GLFWwindow* window, double xoffset, double yoffset, int source);
 
 /*! @brief The function pointer type for keyboard key callbacks.
  *
@@ -5441,6 +5481,41 @@ GLFWAPI GLFWcursorenterfun glfwSetCursorEnterCallback(GLFWwindow* window, GLFWcu
  *  @ingroup input
  */
 GLFWAPI GLFWscrollfun glfwSetScrollCallback(GLFWwindow* window, GLFWscrollfun callback);
+
+/*! @brief Sets the scroll source callback.
+ *
+ *  This function sets the scroll source callback of the specified window.  It
+ *  receives the same events as the [scroll callback](@ref glfwSetScrollCallback)
+ *  and also the [device](@ref scroll_sources) that caused each event.  Both
+ *  callbacks are called if both are set.
+ *
+ *  @param[in] window The window whose callback to set.
+ *  @param[in] callback The new scroll source callback, or `NULL` to remove the
+ *  currently set callback.
+ *  @return The previously set callback, or `NULL` if no callback was set or the
+ *  library had not been [initialized](@ref intro_init).
+ *
+ *  @callback_signature
+ *  @code
+ *  void function_name(GLFWwindow* window, double xoffset, double yoffset, int source)
+ *  @endcode
+ *  For more information about the callback parameters, see the
+ *  [function pointer type](@ref GLFWscrollsourcefun).
+ *
+ *  @errors Possible errors include @ref GLFW_NOT_INITIALIZED.
+ *
+ *  @remark Only Wayland reports the source.  Other platforms always report
+ *  @ref GLFW_SCROLL_SOURCE_UNKNOWN.
+ *
+ *  @thread_safety This function must only be called from the main thread.
+ *
+ *  @sa @ref scrolling
+ *
+ *  @since Added in version 3.6.
+ *
+ *  @ingroup input
+ */
+GLFWAPI GLFWscrollsourcefun glfwSetScrollSourceCallback(GLFWwindow* window, GLFWscrollsourcefun callback);
 
 /*! @brief Sets the path drop callback.
  *

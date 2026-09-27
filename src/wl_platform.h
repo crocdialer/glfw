@@ -499,6 +499,7 @@ typedef struct _GLFWlibraryWayland
         double                  scrollY;
         double                  discreteX;
         double                  discreteY;
+        int                     scrollSource;
         int                     button;
         int                     action;
     } pending;

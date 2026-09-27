@@ -639,7 +639,7 @@ static const NSRange kEmptyRange = { NSNotFound, 0 };
     }
 
     if (fabs(deltaX) > 0.0 || fabs(deltaY) > 0.0)
-        _glfwInputScroll(window, deltaX, deltaY);
+        _glfwInputScroll(window, deltaX, deltaY, GLFW_SCROLL_SOURCE_UNKNOWN);
 }
 
 - (NSDragOperation)draggingEntered:(id <NSDraggingInfo>)sender

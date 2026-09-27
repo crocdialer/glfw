@@ -390,11 +390,25 @@ static void cursor_enter_callback(GLFWwindow* window, int entered)
            entered ? "entered" : "left");
 }
 
-static void scroll_callback(GLFWwindow* window, double x, double y)
+static const char* get_scroll_source_name(int source)
+{
+    switch (source)
+    {
+        case GLFW_SCROLL_SOURCE_WHEEL:
+            return "wheel";
+        case GLFW_SCROLL_SOURCE_TRACKPAD:
+            return "trackpad";
+        default:
+            return "unknown";
+    }
+}
+
+static void scroll_callback(GLFWwindow* window, double x, double y, int source)
 {
     Slot* slot = glfwGetWindowUserPointer(window);
-    printf("%08x to %i at %0.3f: Scroll: %0.3f %0.3f\n",
-           counter++, slot->number, glfwGetTime(), x, y);
+    printf("%08x to %i at %0.3f: Scroll: %0.3f %0.3f (%s)\n",
+           counter++, slot->number, glfwGetTime(), x, y,
+           get_scroll_source_name(source));
 }
 
 static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
@@ -646,7 +660,7 @@ int main(int argc, char** argv)
         glfwSetMouseButtonCallback(slots[i].window, mouse_button_callback);
         glfwSetCursorPosCallback(slots[i].window, cursor_position_callback);
         glfwSetCursorEnterCallback(slots[i].window, cursor_enter_callback);
-        glfwSetScrollCallback(slots[i].window, scroll_callback);
+        glfwSetScrollSourceCallback(slots[i].window, scroll_callback);
         glfwSetKeyCallback(slots[i].window, key_callback);
         glfwSetCharCallback(slots[i].window, char_callback);
         glfwSetDropCallback(slots[i].window, drop_callback);

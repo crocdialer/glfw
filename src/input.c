@@ -330,14 +330,20 @@ void _glfwInputChar(_GLFWwindow* window, uint32_t codepoint, int mods, GLFWbool 
 
 // Notifies shared code of a scroll event
 //
-void _glfwInputScroll(_GLFWwindow* window, double xoffset, double yoffset)
+void _glfwInputScroll(_GLFWwindow* window, double xoffset, double yoffset, int source)
 {
     assert(window != NULL);
     assert(isfinite(xoffset));
     assert(isfinite(yoffset));
+    assert(source == GLFW_SCROLL_SOURCE_UNKNOWN ||
+           source == GLFW_SCROLL_SOURCE_WHEEL ||
+           source == GLFW_SCROLL_SOURCE_TRACKPAD);
 
     if (window->callbacks.scroll)
         window->callbacks.scroll((GLFWwindow*) window, xoffset, yoffset);
+
+    if (window->callbacks.scrollSource)
+        window->callbacks.scrollSource((GLFWwindow*) window, xoffset, yoffset, source);
 }
 
 // Notifies shared code of a mouse button click event
@@ -1027,6 +1033,18 @@ GLFWAPI GLFWscrollfun glfwSetScrollCallback(GLFWwindow* handle,
     assert(window != NULL);
 
     _GLFW_SWAP(GLFWscrollfun, window->callbacks.scroll, cbfun);
+    return cbfun;
+}
+
+GLFWAPI GLFWscrollsourcefun glfwSetScrollSourceCallback(GLFWwindow* handle,
+                                                        GLFWscrollsourcefun cbfun)
+{
+    _GLFW_REQUIRE_INIT_OR_RETURN(NULL);
+
+    _GLFWwindow* window = (_GLFWwindow*) handle;
+    assert(window != NULL);
+
+    _GLFW_SWAP(GLFWscrollsourcefun, window->callbacks.scrollSource, cbfun);
     return cbfun;
 }
 
